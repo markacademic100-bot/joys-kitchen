@@ -384,12 +384,12 @@ async function open_(){
 $("#out").onclick=()=>{try{sessionStorage.removeItem(SESSION)}catch(e){}me=null;token=recordsKey="";store=null;sales=[];keys.clear();edit=null;tab="home";search=catFilter="";dropPending();loginView()};
 
 /* ---------- Navigation: home > page > form or sale sheet. The phone's Back button follows it. ---------- */
-const TITLES={home:"Joy's Admin",sell:"Record a sale",sales:"Sales",products:"Products",reviews:"Reviews",settings:"Settings"};
+const TITLES={home:"Joy's Admin",sell:"Record a sale",sales:"Sales",orders:"Orders",products:"Products",reviews:"Reviews",settings:"Settings"};
 function render(motion){
  const home=tab==="home";
  $("#back").hidden=home;$("#out").hidden=!home;$("#site").hidden=!home;
  $("#title").textContent=edit?(edit.title||TITLES[tab]):TITLES[tab];
- ({home:homeView,sell:sellView,sales:salesView,products:productsView,reviews:reviewsView,settings:settingsView})[tab]();
+ ({home:homeView,sell:sellView,sales:salesView,orders:ordersView,products:productsView,reviews:reviewsView,settings:settingsView})[tab]();
  app.querySelectorAll(".card").forEach((c,i)=>c.style.setProperty("--i",Math.min(i,14)));
  app.className="";
  if(motion){void app.offsetWidth;app.className=motion;scrollTo(0,0);
@@ -447,14 +447,16 @@ function productGrid(first,attr,pick){
 /* ---------- Home ---------- */
 const sum=l=>l.reduce((a,s)=>a+s.total,0);
 function totals(){
+ const list=sold();
  const now=new Date(), today=ymd(now), start=monday(now), wk=ymd(start), wkEnd=ymd(addDays(start,6)), month=today.slice(0,7);
- return {today:sum(sales.filter(s=>s.date===today)),week:sum(sales.filter(s=>s.date>=wk&&s.date<=wkEnd)),month:sum(sales.filter(s=>s.date.startsWith(month))),all:sum(sales),
-  days:[0,1,2,3,4,5,6].map(i=>sum(sales.filter(s=>s.date===ymd(addDays(start,i))))),wkEnd}}
+ return {today:sum(list.filter(s=>s.date===today)),week:sum(list.filter(s=>s.date>=wk&&s.date<=wkEnd)),month:sum(list.filter(s=>s.date.startsWith(month))),all:sum(list),
+  days:[0,1,2,3,4,5,6].map(i=>sum(list.filter(s=>s.date===ymd(addDays(start,i))))),wkEnd}}
 function homeView(){
  const t=totals(), max=Math.max(1,...t.days), n=(l,w)=>`${l} ${w}${l===1?"":"s"}`;
  app.innerHTML=`<button class="card hero" data-go="sales"><small>This week</small><b>${money(t.week)}</b><span class="spark">${t.days.map(v=>`<i style="height:${Math.round(v/max*46)}px"></i>`).join("")}</span></button>
  <div class="cards three">${statCard("Today",t.today)}${statCard("This month",t.month)}${statCard("All time",t.all)}</div>
  <div class="cards three">
+ ${menuCard("orders","sales","Orders",n(orderList().filter(o=>o.status==="pending").length,"pending order"),"gold")}
  ${menuCard("sell","sell","Record sale","Add what sold","gold")}
  ${menuCard("sales","sales","Sales","Weekly report")}
  ${menuCard("products","products","Products",n(store.products.length,"item"))}
@@ -494,11 +496,63 @@ function showSheet(id){
 $("#sheet").onclick=e=>{if(e.target.id==="sheet")back()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("show"))back()});
 
+/* ---------- Client orders: only delivered orders count as sales ---------- */
+const orderList=()=>sales.filter(s=>s.kind==="order").sort((x,y)=>y.at-x.at);
+const sold=()=>sales.filter(s=>s.kind!=="order");
+const orderTotal=o=>o.items.reduce((t,i)=>t+(i.price==null?0:i.qty*i.price),0);
+const STATUS={pending:"Pending",delivered:"Delivered",not:"Not delivered"};
+async function setStatus(id,status){
+ const o=orderList().find(o=>o.id===id);if(!o)return;
+ if(status==="delivered"&&o.items.some(i=>i.price==null)){toast("Add the missing prices first");return openForm({...o,title:"Edit order"})}
+ if(await busy("Saving…",()=>saveSales("Order status",l=>{
+  const c=l.find(s=>s.id===id);if(!c)return l;
+  const rest=l.filter(s=>s.orderId!==id).map(s=>s.id===id?{...s,status}:s);
+  if(status!=="delivered")return rest;
+  return [...rest,...c.items.map((i,n)=>({id:id+"-"+n,orderId:id,pid:i.pid,name:i.name,qty:i.qty,price:i.price,total:i.qty*i.price,date:ymd(new Date()),note:c.client,at:Date.now()}))]}))){
+  render();toast(status==="delivered"?"Delivered. Added to sales":"Saved. Not counted in sales")}}
+function ordersView(){
+ if(edit)return orderForm();
+ const all=orderList(), per={};all.forEach(o=>{const k=o.client.toLowerCase();per[k]=(per[k]||0)+1});
+ app.innerHTML=`<button class="btn gold wide" id="neworder">+ New order</button>
+ <label class="field">Find a client<input id="find" placeholder="Client name or phone"></label>
+ ${all.length?all.map(o=>`<div class="card panel order" data-who="${esc((o.client+" "+o.phone).toLowerCase())}">
+  <b>${esc(o.client)}</b> · ${STATUS[o.status]}<div class="muted">${short(day(o.date))}${o.phone?" · "+esc(o.phone):""} · ${per[o.client.toLowerCase()]} order(s)</div>
+  <div>${o.items.map(i=>`${i.qty} × ${esc(i.name)}`).join("<br>")}</div><b>${money(orderTotal(o))}${o.items.some(i=>i.price==null)?" + unpriced items":""}</b>
+  <div class="two">${o.status==="delivered"?"":`<button class="btn gold sm" data-st="delivered" data-id="${esc(o.id)}">Delivered</button>`}
+  ${o.status==="not"?"":`<button class="btn ghost sm" data-st="not" data-id="${esc(o.id)}">Not delivered</button>`}
+  <button class="btn ghost sm" data-edit="${esc(o.id)}">Edit</button><button class="btn red sm" data-del="${esc(o.id)}">Delete</button></div></div>`).join(""):'<p class="muted">No orders yet.</p>'}`;
+ $("#neworder").onclick=()=>openForm({isNew:true,title:"New order"});
+ $("#find").oninput=e=>app.querySelectorAll(".order").forEach(c=>c.hidden=!c.dataset.who.includes(e.target.value.toLowerCase()));
+ on("[data-st]","click",el=>setStatus(el.dataset.id,el.dataset.st));
+ on("[data-edit]","click",el=>openForm({...all.find(o=>o.id===el.dataset.edit),title:"Edit order"}));
+ on("[data-del]","click",async el=>{if(!confirm("Delete this order and any sale from it?"))return;
+  if(await busy("Deleting…",()=>saveSales("Delete order",l=>l.filter(s=>s.id!==el.dataset.del&&s.orderId!==el.dataset.del))))render()})}
+function orderForm(){
+ const o=edit, items=o.items||[];
+ const rows=[...store.products.map(p=>({pid:p.id,name:p.name,price:p.price==null?null:cents(p.price)})),...items.filter(i=>!store.products.some(p=>p.id===i.pid)),{pid:"",name:"",price:null}];
+ app.innerHTML=`<form class="card panel" id="of">
+ <label class="field">Paste the WhatsApp order (optional)<textarea id="paste" rows="3"></textarea></label>
+ <label class="field">Client name<input id="oc" required value="${esc(o.client||"")}"></label>
+ <label class="field">Phone<input id="op" type="tel" value="${esc(o.phone||"")}"></label>
+ <label class="field">Order date<input id="od" type="date" required value="${o.date||ymd(new Date())}"></label>
+ ${rows.map(r=>{const i=items.find(i=>i.pid===r.pid&&(r.pid||i.name===r.name))||{},price=i.price!=null?i.price:r.price;return `<div class="line" data-pid="${esc(r.pid)}" data-name="${esc(r.name)}">
+  ${r.name?`<b>${esc(r.name)}</b>`:'<label class="field">Other item<input class="on"></label>'}
+  <div class="two"><label class="field">Quantity<input class="oq" type="number" min="0" step="1" value="${i.qty||""}"></label><label class="field">Price each ($)<input class="ov" type="number" min="0" step="0.01" value="${price==null?"":price/100}"></label></div></div>`}).join("")}
+ <button class="btn gold wide">Save order</button></form>`;
+ $("#paste").oninput=e=>{const t=e.target.value,n=t.match(/New order \S+ from (.+)/);if(n)$("#oc").value=n[1].trim();
+  app.querySelectorAll(".line").forEach(row=>{if(!row.dataset.name)return;const name=row.dataset.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),m=t.match(new RegExp("(\\d+) x "+name+"(?: \\(\\$([\\d.]+)\\))?","i"));
+   if(m){row.querySelector(".oq").value=m[1];if(m[2])row.querySelector(".ov").value=(m[2]/m[1]).toFixed(2)}})};
+ $("#of").onsubmit=async e=>{e.preventDefault();
+  const list=[...app.querySelectorAll(".line")].map(row=>{const v=row.querySelector(".ov").value;return{pid:row.dataset.pid,name:row.dataset.name||row.querySelector(".on").value.trim(),qty:parseInt(row.querySelector(".oq").value,10)||0,price:v===""?null:cents(v)}}).filter(i=>i.name&&i.qty>0);
+  const client=$("#oc").value.trim();if(!client||!list.length)return toast("Add the client name and at least one item");
+  const rec={id:o.id||uid("o"),kind:"order",client,phone:$("#op").value.trim(),date:$("#od").value,items:list,status:"pending",at:o.at||Date.now()};
+  if(await busy("Saving order…",()=>saveSales("Save order",l=>[...l.filter(s=>s.id!==rec.id&&s.orderId!==rec.id),rec])))back()}}
+
 /* ---------- Sales report ---------- */
 function salesView(){
  const t=totals();
  const from=ymd(weekStart), to=ymd(addDays(weekStart,6));
- const inWeek=sales.filter(s=>s.date>=from&&s.date<=to).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+ const inWeek=sold().filter(s=>s.date>=from&&s.date<=to).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
  const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(weekStart,i);return {d,total:sum(inWeek.filter(s=>s.date===ymd(d)))}});
  const max=Math.max(1,...days.map(d=>d.total));
  const by={};inWeek.forEach(s=>{const k=s.pid||s.name;by[k]=by[k]||{pid:s.pid,name:s.name,qty:0,total:0};by[k].qty+=s.qty;by[k].total+=s.total});
@@ -510,7 +564,7 @@ function salesView(){
  <button class="btn ghost sm" id="next" aria-label="Next week" ${to>=t.wkEnd?"disabled":""}>&#8250;</button></div>
  <div class="chart">${days.map(x=>`<div class="col"><span>${x.total?"$"+Math.round(x.total/100):""}</span><i style="height:${Math.round(x.total/max*120)}px"></i><small>${x.d.toLocaleDateString("en-CA",{weekday:"short"}).slice(0,3)}</small></div>`).join("")}</div></div>
  <h3>Sold this week</h3>${best.length?`<div class="cards three">${best.map(b=>`<div class="card tile"><span class="shot">${pic(b.pid)}</span><strong>${esc(b.name)}</strong><small>${b.qty} sold · <b>${money(b.total)}</b></small></div>`).join("")}</div>`:'<p class="muted">No sales in this week.</p>'}
- ${inWeek.length?`<h3>Sales list</h3><div class="card panel list">${inWeek.map(s=>`<div class="item"><div class="g"><b>${s.qty} × ${esc(s.name)}</b><div class="muted">${short(day(s.date))} · ${money(s.price)} each${s.note?" · "+esc(s.note):""}</div></div><b>${money(s.total)}</b><button class="btn red sm" data-del="${esc(s.id)}" aria-label="Delete sale">✕</button></div>`).join("")}</div>`:""}
+ ${inWeek.length?`<h3>Sales list</h3><div class="card panel list">${inWeek.map(s=>`<div class="item"><div class="g"><b>${s.qty} × ${esc(s.name)}</b><div class="muted">${short(day(s.date))} · ${money(s.price)} each${s.note?" · "+esc(s.note):""}</div></div><b>${money(s.total)}</b>${s.orderId?"":`<button class="btn red sm" data-del="${esc(s.id)}" aria-label="Delete sale">✕</button>`}</div>`).join("")}</div>`:""}
  <button class="btn gold wide" id="add">+ Record a sale</button>`;
  $("#prev").onclick=()=>{weekStart=addDays(weekStart,-7);render()};
  $("#next").onclick=()=>{weekStart=addDays(weekStart,7);render()};

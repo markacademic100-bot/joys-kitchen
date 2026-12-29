@@ -1,5 +1,5 @@
 // Lets the admin app install and open quickly. Always tries the network first, so updates arrive.
-const CACHE="joys-admin-v1";
+const CACHE="joys-admin-v2";
 const FILES=["./","manifest.webmanifest","icon-192.png","icon-512.png",
  "../fonts/bricolage-grotesque-latin-800-normal.woff2","../fonts/nunito-sans-latin-400-normal.woff2","../fonts/nunito-sans-latin-700-normal.woff2"]
  .map(f=>new URL(f,self.location).href);
