@@ -514,7 +514,7 @@ function salesView(){
  <button class="btn gold wide" id="add">+ Record a sale</button>`;
  $("#prev").onclick=()=>{weekStart=addDays(weekStart,-7);render()};
  $("#next").onclick=()=>{weekStart=addDays(weekStart,7);render()};
- $("#d8afb9").onclick=()=>{tab="sell";search=catFilter="";render("fwd")};
+ $("#add").onclick=()=>{tab="sell";search=catFilter="";render("fwd")};
  on("[data-del]","click",async el=>{if(!confirm("Delete this sale?"))return;
   if(await busy("Deleting…",()=>saveSales("Delete sale",l=>l.filter(s=>s.id!==el.dataset.del))))render()})}
 
