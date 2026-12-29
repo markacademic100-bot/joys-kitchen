@@ -196,6 +196,9 @@ header{view-transition-name:hdr}
 .leaflet-control-layers label{margin:4px 0}.leaflet-container{background:#2d181d;cursor:crosshair}
 .dash .cartc{grid-column:span 2}
 </style>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<meta name="theme-color" content="#3d0f1b">
 </head>
 <body>
 <header>
@@ -333,7 +336,7 @@ function shop(cat){
  <label class="field">Special requests<textarea id="cn" rows="2" placeholder="Spice level, allergies, delivery..."></textarea></label>
  <button class="big green" onclick="sendCooked()">Send cooked meal request</button></div>`;
  return `${head}<p class="sub">${cat==="drinks"?"":PAGES[cat].d+". "}</p>
- ${l.length?`<div class="grid">${l.map(item).join("")}</div>`:'<div class="empty">Nothing here yet.</div>'}${extra}`}
+ ${l.length?`<div class="grid">${l.map(item).join("")}</div>`:extra?'':'<div class="empty">Nothing here yet.</div>'}${extra}`}
 
 function cartPage(){
  const ids=Object.keys(cart);
@@ -345,7 +348,7 @@ function cartPage(){
  [BANNER,...ids.map(i=>photos(find(i))[0])].forEach(src=>{if(sameSite(src))picture(src)}); // ready for the order PDF
  if(document.fonts)PDF_FONTS.forEach(f=>document.fonts.load(f).catch(()=>{}));
  return `<button class="back" onclick="go('home')">&#8249; Keep shopping</button><h2>My Order</h2>
- <div class="panel">${rows}<div class="tot"><span>Total</span><span>${money(tot)}${ask?"+":""}</span></div>${ask?'<p class="sub">Some items need a price check. We confirm on WhatsApp.</p>':""}
+ <div class="panel">${rows}<div class="tot"><span>Total</span><span>${ask&&!tot?"To confirm":money(tot)+(ask?"+":"")}</span></div>${ask?'<p class="sub">Some items need a price check. We confirm on WhatsApp.</p>':""}
  <label class="field">Your name<input id="nm" data-k="nm" value="${esc(ship.nm)}" autocomplete="name"></label>
  <label class="field">Pickup or delivery<select id="mode" data-k="mode">${options(["Pickup","Delivery"],ship.mode)}</select></label>
  ${addressForm()}
@@ -888,5 +891,6 @@ $("#brand").textContent=STORE;
 if(PAGES[location.hash.slice(1)])page=location.hash.slice(1);
 fit();render();load();
 </script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

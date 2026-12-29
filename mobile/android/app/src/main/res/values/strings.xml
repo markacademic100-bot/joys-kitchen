@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Joy\'s Kitchen</string>
+    <string name="title_activity_main">Joy\'s Kitchen</string>
+    <string name="package_name">ca.joyskitchen.app</string>
+    <string name="custom_url_scheme">ca.joyskitchen.app</string>
+</resources>

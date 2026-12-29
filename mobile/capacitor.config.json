@@ -1,0 +1,10 @@
+{
+ "appId": "ca.joyskitchen.app",
+ "appName": "Joy's Kitchen",
+ "webDir": "www",
+ "server": {
+  "url": "https://markacademic100-bot.github.io/joys-kitchen/",
+  "errorPath": "offline.html"
+ },
+ "backgroundColor": "#3d0f1b"
+}
