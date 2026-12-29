@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Joy's Admin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Joy's Admin">
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:800;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400;font-display:swap;src:url(../fonts/nunito-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:700;font-display:swap;src:url(../fonts/nunito-sans-latin-700-normal.woff2) format("woff2")}
+:root{--green:#0f3d2e;--green2:#1b5b44;--palm:#f2a900;--chili:#c8322b;--leaf:#f4f7ee;--ink:#14211b;--mute:#5d6b63;--line:#dfe6d8;
+--d:'Bricolage Grotesque',system-ui,sans-serif;--b:'Nunito Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:16px/1.5 var(--b);color:var(--ink);background:var(--leaf)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--palm);outline-offset:2px}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:10;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.top{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto;min-height:38px}
+.top b{font:800 18px var(--d);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top a,.top button{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:11px;padding:7px 12px;font:700 13px var(--b);text-decoration:none;cursor:pointer;transition:transform .15s,background .2s}
+.top a:active,.top button:active{transform:scale(.94);background:rgba(255,255,255,.26)}
+.top #back{width:38px;height:38px;padding:0;font-size:24px;line-height:1}
+main{max-width:720px;margin:0 auto;padding:14px 12px 60px}
+h2{font:800 22px/1.15 var(--d);margin:4px 0 10px}
+h3{font:800 17px var(--d);margin:18px 0 8px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.panel h3{margin-top:0}
+.field{display:grid;gap:4px;margin-bottom:11px;font-weight:700;font-size:14px}
+.field input,.field textarea,.field select{border:1.5px solid var(--line);border-radius:12px;padding:11px;background:var(--leaf);font-weight:400;font-size:16px;width:100%;min-width:0}
+.field small{font-weight:400;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:700;padding:11px 16px;min-height:44px;cursor:pointer}
+.btn.wide{width:100%}
+.btn.gold{background:var(--palm);color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green2)}
+.btn.red{background:#fff;color:var(--chili);border:1.5px solid var(--chili)}
+.btn.sm{padding:6px 11px;min-height:36px;font-size:13px}
+.btn:disabled{opacity:.5}
+.muted{color:var(--mute);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{position:relative;min-width:0;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-align:center;text-decoration:none;box-shadow:0 2px 8px rgba(15,61,46,.06);transition:transform .18s cubic-bezier(.2,.9,.3,1.4),box-shadow .2s,border-color .2s}
+button.card,a.card{cursor:pointer}
+@media(hover:hover){button.card:hover,a.card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(15,61,46,.14);border-color:#c5d6bd}}
+button.card:active,a.card:active{transform:scale(.94)}
+.stat{padding:11px 5px}
+.stat small{display:block;color:var(--mute);font-weight:700;font-size:11.5px}
+.stat b{display:block;font:800 clamp(13px,4.4vw,21px)/1.3 var(--d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat b.long{font-size:clamp(11px,3.4vw,19px)}
+.menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:13px 5px;min-height:112px}
+.ico{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:#e5efdf;color:var(--green)}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu strong{font:800 13.5px/1.15 var(--d)}
+.menu small{font-size:11px;line-height:1.2;color:var(--mute)}
+.card.gold{background:var(--palm);border-color:var(--palm)}.card.gold .ico{background:rgba(255,255,255,.55);color:var(--ink)}.card.gold small{color:#4a3a05}
+.hero{display:block;width:100%;padding:15px 16px 12px;margin-bottom:9px;text-align:left;background:var(--green);border-color:var(--green);color:#fff}
+.hero small{display:block;color:#cfe3d6;font-weight:700;font-size:12.5px}
+.hero b{display:block;font:800 30px/1.2 var(--d)}
+.spark{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:46px;margin-top:8px}
+.spark i{display:block;min-height:3px;border-radius:4px 4px 2px 2px;background:var(--palm);transform-origin:bottom}
+.tile{display:flex;flex-direction:column;padding:6px 6px 9px;text-align:center}
+.tile .shot{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;border-radius:13px;overflow:hidden;background:var(--line);font:800 30px var(--d);color:var(--green2)}
+.tile .shot img,.tile .shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:700 12.5px/1.2 var(--d);margin:6px 1px 0}
+.tile small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.tile em{position:absolute;top:10px;left:10px;font:700 10px var(--b);font-style:normal;background:var(--chili);color:#fff;border-radius:99px;padding:1px 7px}
+.tile.off .shot{opacity:.45}
+div.card.panel,form.card.panel{text-align:left;padding:14px}
+.addcard{align-items:center;justify-content:center;gap:6px;min-height:120px;padding:8px;border:2px dashed var(--palm);background:#fff9e8}
+.addcard .ico{background:var(--palm);color:var(--ink)}
+.addcard strong{margin:0}
+.find{margin-bottom:8px}.find input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff;font-size:16px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;margin-bottom:3px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--green2);background:#fff;color:var(--green);padding:6px 13px;border-radius:99px;font-weight:700;font-size:13.5px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.week{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;text-align:center}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;height:170px;margin-top:10px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.col span{font-size:10.5px;font-weight:700;white-space:nowrap}
+.col i{display:block;width:100%;max-width:38px;background:var(--green2);border-radius:6px 6px 0 0;min-height:2px}
+.col small{font-size:11.5px;color:var(--mute);margin-top:3px}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--line);flex:none}
+.item .g{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.item .acts{display:flex;gap:6px;flex:none}
+.off{opacity:.55}
+.previews{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.previews figure{position:relative;width:90px}
+.previews img,.previews video{width:90px;height:90px;object-fit:cover;border-radius:10px;display:block;background:#000}
+.previews button{width:100%;margin-top:4px}
+.previews figcaption{display:grid;place-items:center;min-height:36px;margin-top:4px;font:700 12px var(--b);color:var(--green2)}
+.check{display:flex;gap:9px;align-items:center;font-weight:700;margin-bottom:12px}
+.check input{width:20px;height:20px}
+.err{color:var(--chili);font-weight:700;margin-bottom:10px}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;font-weight:700;color:var(--green2)}ol{padding-left:20px;margin-top:6px}
+a{color:var(--green2)}
+.mode{max-width:696px;margin:12px auto 0;padding:9px 12px;border:1.5px solid var(--palm);background:#fff6dc;border-radius:12px;font-size:13.5px;line-height:1.35}
+@media(max-width:720px){.mode{margin:12px 12px 0}}
+.signin{max-width:420px;margin:0 auto}
+.logo{display:block;width:92px;height:92px;border-radius:22px;margin:6px auto 12px}
+.signin h2{text-align:center}
+.link{display:block;margin:12px auto 0;border:0;background:none;color:var(--green2);font-weight:700;cursor:pointer;min-height:36px}
+.busy{position:fixed;inset:0;z-index:30;background:rgba(8,28,20,.55);display:grid;place-items:center;padding:20px}
+.busy div{background:#fff;border-radius:16px;padding:18px 24px;font-weight:700;text-align:center}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,28,20,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.sheet.show{opacity:1;visibility:visible;transition:opacity .25s}
+.sheet>div{width:min(460px,100%);max-height:92vh;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease}
+.sheet.show>div{transform:none;transition:transform .42s cubic-bezier(.2,1,.3,1)}
+.sh-top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.sh-top img,.sh-top .ico{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none}
+.sh-top b{flex:1;min-width:0;font:800 18px/1.15 var(--d);overflow-wrap:anywhere}
+.sh-top button{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--leaf);font-size:22px;cursor:pointer}
+.step{display:grid;grid-template-columns:46px 1fr 46px;gap:6px}
+.step button{border:1.5px solid var(--green2);border-radius:12px;background:#fff;font:700 22px var(--b);cursor:pointer}
+.step input{text-align:center}
+/* page and card transitions */
+@keyframes fwd{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes bwd{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+main.fwd{animation:fwd .32s cubic-bezier(.2,.9,.3,1) backwards}
+main.bwd{animation:bwd .32s cubic-bezier(.2,.9,.3,1) backwards}
+main.fwd .card,main.bwd .card,.signin .panel{animation:pop .42s cubic-bezier(.2,.9,.3,1.15) backwards;animation-delay:calc(var(--i,0)*35ms + 60ms)}
+main.fwd .spark i,main.bwd .spark i,main.fwd .col i,main.bwd .col i{animation:grow .5s .25s cubic-bezier(.2,.9,.3,1) backwards}
+.col i{transform-origin:bottom}
+body{overflow-x:hidden}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:0s!important;transition-delay:0s!important}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);width:max-content;max-width:92vw;background:var(--ink);color:#fff;padding:11px 18px;border-radius:16px;opacity:0;pointer-events:none;transition:.25s;z-index:40;font-weight:700;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><button id="back" aria-label="Back" hidden>&#8249;</button><b id="title">Joy's Admin</b><a id="site" href="../" target="_blank" rel="noopener">View site</a><button id="out" hidden>Sign out</button></div>
+</header>
+<p class="mode" id="mode" hidden><b>Practice mode.</b> Changes are saved on this phone only. The website does not change yet.</p>
+<main id="app"></main>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetbox"></div></div>
+<div class="busy" id="busy" hidden><div id="busytext">Saving&hellip;</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// false: no GitHub key is asked and changes stay on this phone. true: changes are saved to the website.
+const CONNECT=false;
+const OWNER="markacademic100-bot", REPO="joys-kitchen", MAIN="main";
+const SALES_BRANCH="admin-data", SALES_FILE="private/sales.enc.json"; // separate branch: saving a sale does not rebuild the site
+const STORE_FILE="data/store.json", KEY="joys_admin_app", SESSION="joys_admin_session";
+const FIRST_USER="admin", FIRST_PASS="admin"; // first login on a phone; changeable in Settings
+const CATS={soups:"Soups",rice:"Rice",snacks:"Snacks",cooked:"Special Orders"};
+const MAX_VIDEO=25*1024*1024, MAX_PHOTOS=8;
+
+let me=null, token="", recordsKey="", store=null, sales=[], tab="home", edit=null, weekStart=null, search="", catFilter="";
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=c=>"$"+(c/100).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const cents=v=>Math.round(parseFloat(v)*100);
+const uid=p=>p+Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(3)),b=>b.toString(16).padStart(2,"0")).join("");
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const day=s=>new Date(s+"T12:00");
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>addDays(d,-((d.getDay()+6)%7));
+const short=d=>d.toLocaleDateString("en-CA",{month:"short",day:"numeric"});
+const localFiles=new Map(); // photos and videos kept on this phone while not connected
+const mediaUrl=src=>localFiles.get(src)||(src&&/^(images|media)\//.test(src)?(CONNECT?`https://raw.githubusercontent.com/${OWNER}/${REPO}/${MAIN}/${src}`:"../"+src):src);
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),3500)}
+async function busy(text,fn){
+ $("#busytext").textContent=text;$("#busy").hidden=false;
+ try{await fn();return true}catch(e){console.error(e);toast(e.message||"Something went wrong");return false}
+ finally{$("#busy").hidden=true}}
+
+/* ---------- GitHub ---------- */
+async function api(path,opt={}){
+ let r;
+ try{
+  r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`,{method:opt.method||"GET",cache:"no-store",
+   headers:{Authorization:"Bearer "+token,Accept:opt.raw?"application/vnd.github.raw+json":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},
+   body:opt.body?JSON.stringify(opt.body):undefined});
+ }catch(e){throw new Error("No connection. Check your internet and try again.")}
+ if(r.status===404&&opt.allow404)return null;
+ if(!r.ok){
+  const e=new Error(r.status===401?"GitHub key not accepted or expired.":r.status===403||r.status===404?"This key cannot access or change the store. Check its permissions.":"GitHub error "+r.status+". Try again.");
+  e.status=r.status;throw e}
+ return opt.raw?r.text():r.json()}
+const head=async b=>{const r=await api(`/git/ref/heads/${b}`,{allow404:true});return r&&r.object.sha};
+const readFile=(path,ref)=>api(`/contents/${path}?ref=${ref}`,{raw:true,allow404:true});
+// One commit with all changes. Retries if someone else saved at the same moment.
+async function commit(branch,message,build){
+ for(let n=0;;n++){
+  const parent=await head(branch);
+  const {tree:entries,result}=await build(parent);
+  const base=await api(`/git/commits/${parent}`);
+  const tree=await api("/git/trees",{method:"POST",body:{base_tree:base.tree.sha,tree:entries.map(e=>({mode:"100644",type:"blob",...e}))}});
+  const c=await api("/git/commits",{method:"POST",body:{message,tree:tree.sha,parents:[parent]}});
+  try{await api(`/git/refs/heads/${branch}`,{method:"PATCH",body:{sha:c.sha,force:false}});return result}
+  catch(e){if(e.status!==422||n>=3)throw e}
+ }}
+const photosOf=p=>[p.img,...(p.imgs||[])].filter(Boolean);
+const parseStore=t=>{if(t==null)throw new Error("Store data file is missing.");const s=JSON.parse(t);s.settings=s.settings||{};s.products=s.products||[];s.reviews=s.reviews||[];return s};
+async function saveStore(message,change,uploads=[]){
+ if(!CONNECT)return saveStoreLocal(change,uploads);
+ const blobs=[];
+ for(const u of uploads){const b=await api("/git/blobs",{method:"POST",body:{content:u.base64,encoding:"base64"}});blobs.push({path:u.path,sha:b.sha})}
+ store=await commit(MAIN,message,async ref=>{
+  const s=parseStore(await readFile(STORE_FILE,ref));
+  const removed=change(s)||[];
+  const tree=[...blobs,{path:STORE_FILE,content:JSON.stringify(s,null,1)+"\n"}];
+  // delete uploaded files that are no longer used (original product photos are kept)
+  const used=new Set([...s.products.flatMap(photosOf),...s.reviews.flatMap(r=>(r.media||[]).map(m=>m.src))]);
+  const unused=[...new Set(removed)].filter(p=>p&&p.startsWith("media/")&&!used.has(p));
+  if(unused.length){
+   const have=new Set((await api(`/git/trees/${ref}?recursive=1`)).tree.map(f=>f.path));
+   unused.filter(p=>have.has(p)).forEach(path=>tree.push({path,sha:null}))}
+  return {tree,result:s}})}
+
+/* ---------- On-phone storage (used while CONNECT is false) ---------- */
+let dbOpen=null;
+const database=()=>dbOpen||(dbOpen=new Promise((ok,no)=>{const r=indexedDB.open("joys_admin_local",1);
+ r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbOpen=null;no(new Error("This browser cannot save data. Turn off private browsing."))}}));
+async function idb(mode,run){
+ const d=await database();
+ return new Promise((ok,no)=>{const t=d.transaction("kv",mode),r=run(t.objectStore("kv"));
+  t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(new Error("Could not save on this phone. Storage may be full."))})}
+const dbGet=k=>idb("readonly",o=>o.get(k)), dbPut=(k,v)=>idb("readwrite",o=>o.put(v,k)), dbDel=k=>idb("readwrite",o=>o.delete(k));
+function showFile(path,blob){if(localFiles.has(path))URL.revokeObjectURL(localFiles.get(path));localFiles.set(path,URL.createObjectURL(blob))}
+async function loadLocal(){
+ for(const k of await idb("readonly",o=>o.getAllKeys()))if(k.startsWith("file:"))showFile(k.slice(5),await dbGet(k));
+ let s=await dbGet("store");
+ if(!s){const r=await fetch("../data/store.json",{cache:"no-store"}).catch(()=>null);
+  if(!r||!r.ok)throw new Error("Could not load the products. Check your connection.");s=await r.json()}
+ store=parseStore(JSON.stringify(s));
+ sales=await dbGet("sales")||[]}
+async function saveStoreLocal(change,uploads){
+ const s=parseStore(JSON.stringify(await dbGet("store")||store));
+ const removed=change(s)||[];
+ for(const u of uploads){await dbPut("file:"+u.path,u.blob);showFile(u.path,u.blob)}
+ await dbPut("store",s);store=s;
+ const used=new Set([...s.products.flatMap(photosOf),...s.reviews.flatMap(r=>(r.media||[]).map(m=>m.src))]);
+ for(const path of removed)if(localFiles.has(path)&&!used.has(path)){await dbDel("file:"+path);URL.revokeObjectURL(localFiles.get(path));localFiles.delete(path)}}
+
+/* ---------- Encryption (sales records are private even though the repository is public) ---------- */
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const keys=new Map();
+async function derive(pass,salt){
+ const id=pass+"|"+b64(salt);
+ if(!keys.has(id)){
+  const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+  keys.set(id,await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]))}
+ return keys.get(id)}
+async function seal(obj,pass,salt){
+ salt=salt||crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},await derive(pass,salt),new TextEncoder().encode(JSON.stringify(obj)));
+ return {v:1,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(data))}}
+async function unseal(box,pass){
+ try{
+  const out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(box.iv)},await derive(pass,unb64(box.salt)),unb64(box.data));
+  return JSON.parse(new TextDecoder().decode(out));
+ }catch(e){throw new Error("Wrong password.")}}
+
+/* ---------- Sales storage ---------- */
+async function loadSales(){
+ let ref=await head(SALES_BRANCH);
+ const text=ref?await readFile(SALES_FILE,ref):null;
+ if(text!=null){
+  try{sales=await unseal(JSON.parse(text),recordsKey)}catch(e){throw new Error("The records password does not match your saved sales.")}
+  return}
+ if(!ref){
+  try{await api("/git/refs",{method:"POST",body:{ref:"refs/heads/"+SALES_BRANCH,sha:await head(MAIN)}})}
+  catch(e){if(e.status!==422)throw e}}
+ await saveSales("Start sales records",l=>l)}
+async function saveSales(message,change){
+ if(!CONNECT){const list=change(await dbGet("sales")||[]);await dbPut("sales",list);sales=list;return}
+ sales=await commit(SALES_BRANCH,message,async ref=>{
+  const text=await readFile(SALES_FILE,ref);
+  const box=text==null?null:JSON.parse(text);
+  const list=change(box?await unseal(box,recordsKey):[]);
+  const next=await seal(list,recordsKey,box&&unb64(box.salt));
+  return {tree:[{path:SALES_FILE,content:JSON.stringify(next)}],result:list}})}
+
+/* ---------- Sign in ----------
+   The username and password lock this app on this phone. Saving to the store also needs the
+   GitHub key, entered once per phone and kept here encrypted with the login password. */
+const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const remember=()=>{try{sessionStorage.setItem(SESSION,JSON.stringify({me,token,recordsKey}))}catch(e){}};
+async function keepOnPhone(){
+ const box=await seal({user:me.user,token,recordsKey},me.pass);
+ try{localStorage.setItem(KEY,JSON.stringify(box))}catch(e){toast("This browser cannot keep your setup. You will need the key next time.")}}
+const badKey=e=>e.status===401||e.status===403||/cannot (save|access)/.test(e.message);
+function signedOutScreen(html){hideSheet();$("#mode").hidden=true;$("#out").hidden=true;$("#back").hidden=true;$("#site").hidden=false;$("#title").textContent="Joy's Admin";app.className="";app.innerHTML=`<div class="signin">${html}</div>`;scrollTo(0,0)}
+
+let installEvt=null;
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function installCard(){
+ const box=$("#inst");if(!box)return;
+ box.hidden=installed();
+ box.innerHTML=installEvt?`<h3>Get the app</h3><button type="button" class="btn gold wide" id="ib">Install Joy's Admin</button>`
+  :`<h3>Get the app</h3><p class="muted"><b>Android (Chrome):</b> open the &#8942; menu, then <b>Install app</b> or <b>Add to Home screen</b>.<br><b>iPhone (Safari):</b> tap Share, then <b>Add to Home Screen</b>.</p>`;
+ if($("#ib"))$("#ib").onclick=async()=>{const e=installEvt;installEvt=null;e.prompt();await e.userChoice;installCard()}}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;installCard()});
+addEventListener("appinstalled",()=>{installEvt=null;const b=$("#inst");if(b)b.hidden=true;toast("Installed. Open Joy's Admin from your home screen.")});
+
+function loginView(error){
+ signedOutScreen(`<form class="panel" id="login"><img class="logo" src="icon-192.png" alt=""><h2>Admin sign in</h2>
+ ${error?`<p class="err" role="alert">${esc(error)}</p>`:""}
+ <label class="field">Username<input id="un" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+ <label class="field">Password<input id="pw" type="password" autocomplete="current-password" required></label>
+ <button class="btn wide">Sign in</button>
+ ${saved()?'<button type="button" class="link" id="reset">Forgot login? Reset this phone</button>':""}</form>
+ <div class="panel" id="inst" hidden></div>`);
+ installCard();
+ $("#login").onsubmit=async e=>{
+  e.preventDefault();
+  const user=$("#un").value.trim().toLowerCase(), pass=$("#pw").value, box=saved(), wrong="Wrong username or password.";
+  if(!box){
+   if(user!==FIRST_USER||pass!==FIRST_PASS)return loginView(wrong);
+   me={user,pass};
+   if(CONNECT)return connectView();
+   if(!await busy("Signing in…",open_))loginView("Could not open the app. Check your connection and try again.");
+   return}
+  let err="",reconnect=false;
+  await busy("Signing in…",async()=>{
+   let cfg;
+   try{cfg=await unseal(box,pass)}catch(x){err=wrong;return}
+   if(cfg.user!==user){err=wrong;return}
+   me={user,pass};token=cfg.token;recordsKey=cfg.recordsKey;
+   if(CONNECT&&!token){reconnect=true;return}
+   try{await open_()}catch(x){err=x.message;reconnect=CONNECT&&badKey(x)}});
+  if(reconnect)connectView(err);else if(err){token=recordsKey="";loginView(err)}};
+ if($("#reset"))$("#reset").onclick=()=>{
+  if(!confirm(CONNECT?"Reset the login on this phone? You will need the GitHub key and the records password again.":"Reset the login on this phone to the starting login? Your saved changes stay."))return;
+  try{localStorage.removeItem(KEY)}catch(e){}me=null;loginView()}}
+
+function connectView(error){
+ signedOutScreen(`<form class="panel" id="connect"><h2>Connect the store</h2>
+ <p class="muted" style="margin-bottom:12px">Needed once on this phone. After this you only type your username and password.</p>
+ ${error?`<p class="err" role="alert">${esc(error)}</p>`:""}
+ <label class="field">GitHub key<input id="tk" type="password" autocomplete="off" required placeholder="github_pat_..."></label>
+ <label class="field">Records password<input id="rp" type="password" autocomplete="off" required><small>At least 10 characters. It encrypts your sales records, because they are stored online. Use the same one on every phone. It cannot be recovered if forgotten.</small></label>
+ <label class="field">Repeat records password<input id="rp2" type="password" autocomplete="off" required></label>
+ <button class="btn wide">Connect</button>
+ <button type="button" class="link" id="back">Back to sign in</button>
+ <details><summary>How to get the GitHub key</summary><ol>
+ <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a> while signed in as ${esc(OWNER)}.</li>
+ <li>Name it, and choose an expiry date.</li>
+ <li>Repository access: <b>Only select repositories</b>, pick <b>${esc(REPO)}</b>.</li>
+ <li>Permissions: Repository permissions, <b>Contents</b>: <b>Read and write</b>.</li>
+ <li>Generate it, copy it and paste it above. Never share it.</li></ol></details></form>`);
+ $("#back").onclick=()=>{token=recordsKey="";loginView()};
+ $("#connect").onsubmit=async e=>{
+  e.preventDefault();
+  const rp=$("#rp").value;
+  if(rp.length<10)return toast("Use at least 10 characters for the records password");
+  if(rp!==$("#rp2").value)return toast("The records passwords do not match");
+  token=$("#tk").value.trim();recordsKey=rp;
+  let err="";
+  await busy("Connecting…",async()=>{try{await open_();await keepOnPhone()}catch(x){err=x.message}});
+  if(err){token=recordsKey="";connectView(err)}}}
+
+async function open_(){
+ if(CONNECT){
+  const repo=await api("");
+  if(repo.permissions&&!repo.permissions.push)throw new Error("This key cannot save changes. Give it Contents: Read and write.");
+  const ref=await head(MAIN);
+  store=parseStore(await readFile(STORE_FILE,ref));
+  await loadSales();
+ }else await loadLocal();
+ remember();
+ $("#mode").hidden=CONNECT;
+ history.replaceState({d:0},"");tab="home";edit=null;weekStart=monday(new Date());render("fwd")}
+$("#out").onclick=()=>{try{sessionStorage.removeItem(SESSION)}catch(e){}me=null;token=recordsKey="";store=null;sales=[];keys.clear();edit=null;tab="home";search=catFilter="";dropPending();loginView()};
+
+/* ---------- Navigation: home > page > form or sale sheet. The phone's Back button follows it. ---------- */
+const TITLES={home:"Joy's Admin",sell:"Record a sale",sales:"Sales",products:"Products",reviews:"Reviews",settings:"Settings"};
+function render(motion){
+ const home=tab==="home";
+ $("#back").hidden=home;$("#out").hidden=!home;$("#site").hidden=!home;
+ $("#title").textContent=edit?(edit.title||TITLES[tab]):TITLES[tab];
+ ({home:homeView,sell:sellView,sales:salesView,products:productsView,reviews:reviewsView,settings:settingsView})[tab]();
+ app.querySelectorAll(".card").forEach((c,i)=>c.style.setProperty("--i",Math.min(i,14)));
+ app.className="";
+ if(motion){void app.offsetWidth;app.className=motion;scrollTo(0,0);
+  // remove the class afterwards so later updates do not replay the animation
+  clearTimeout(render.t);render.t=setTimeout(()=>app.className="",1200)}}
+const depth=()=>(history.state&&history.state.d)||0;
+function goPage(page){history.pushState({d:1},"");tab=page;edit=null;search=catFilter="";render("fwd")}
+function openForm(item){history.pushState({d:2},"");edit=item;render("fwd")}
+function back(){history.back()}
+$("#back").onclick=back;
+addEventListener("popstate",()=>{
+ if(!store)return;
+ const d=depth(), sheetWasOpen=$("#sheet").classList.contains("show");
+ hideSheet();
+ if(d>=2)return;
+ if(sheetWasOpen&&!edit&&d===1){render();return}
+ edit=null;dropPending();if(d===0)tab="home";render("bwd")});
+const on=(sel,ev,fn)=>app.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,e=>fn(el,e)));
+const SITE_NOTE=CONNECT?"Saved. The website updates in about a minute.":"Saved on this phone only. The website is not changed.";
+
+/* ---------- Shared pieces ---------- */
+const svg=d=>`<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span>`;
+const ICON={
+ sell:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ sales:'<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>',
+ products:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+ reviews:'<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/>',
+ settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+ site:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ contacts:'<path d="M6 4h3l2 5-2 1c1 3 2 4 5 5l1-2 5 2v3c0 1-1 2-2 2C10 20 4 14 4 6c0-1 1-2 2-2z"/>',
+ place:'<path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>',
+ terms:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
+ privacy:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ pay:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',
+ login:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/>'};
+const menuCard=(go,icon,name,note,cls="")=>`<button class="card menu ${cls}" data-go="${go}">${svg(ICON[icon])}<strong>${name}</strong><small>${note}</small></button>`;
+const statCard=(label,c)=>{const t=money(c).replace(/\.00$/,"");return `<div class="card stat"><small>${label}</small><b class="${t.length>7?"long":""}">${t}</b></div>`};
+const addCard=text=>`<button class="card tile addcard" id="new">${svg(ICON.sell)}<strong>${text}</strong></button>`;
+const priceText=p=>p.price==null?"Ask price":money(cents(p.price));
+const productCard=(p,attr)=>`<button class="card tile ${p.hidden?"off":""}" ${attr}="${esc(p.id)}"><span class="shot"><img src="${esc(mediaUrl(p.img||"images/logo.jpg"))}" alt="" loading="lazy"></span>${p.hidden?"<em>Hidden</em>":""}<strong>${esc(p.name)}</strong><small>${priceText(p)}</small></button>`;
+const finder=()=>`<div class="find"><input id="q" type="search" placeholder="Search products" aria-label="Search products" value="${esc(search)}"></div>
+ <div class="chips" id="cf">${[["","All"],...Object.entries(CATS)].map(([k,t])=>`<button class="chip" data-cat="${k}" aria-pressed="${k===catFilter}">${esc(t)}</button>`).join("")}</div><div class="cards" id="plist"></div>`;
+function productGrid(first,attr,pick){
+ const list=()=>{
+  const l=store.products.filter(p=>(!catFilter||p.cat===catFilter)&&p.name.toLowerCase().includes(search.toLowerCase()));
+  $("#plist").innerHTML=first+l.map(p=>productCard(p,attr)).join("");
+  $("#plist").querySelectorAll(".card").forEach((c,i)=>c.style.setProperty("--i",Math.min(i,14)));
+  on(`[${attr}]`,"click",el=>pick(el.getAttribute(attr)));
+  if($("#new"))$("#new").onclick=()=>pick(null)};
+ list();
+ $("#q").oninput=()=>{search=$("#q").value;list()};
+ on("[data-cat]","click",el=>{catFilter=el.dataset.cat;app.querySelectorAll("[data-cat]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.cat===catFilter));list()})}
+
+/* ---------- Home ---------- */
+const sum=l=>l.reduce((a,s)=>a+s.total,0);
+function totals(){
+ const now=new Date(), today=ymd(now), start=monday(now), wk=ymd(start), wkEnd=ymd(addDays(start,6)), month=today.slice(0,7);
+ return {today:sum(sales.filter(s=>s.date===today)),week:sum(sales.filter(s=>s.date>=wk&&s.date<=wkEnd)),month:sum(sales.filter(s=>s.date.startsWith(month))),all:sum(sales),
+  days:[0,1,2,3,4,5,6].map(i=>sum(sales.filter(s=>s.date===ymd(addDays(start,i))))),wkEnd}}
+function homeView(){
+ const t=totals(), max=Math.max(1,...t.days), n=(l,w)=>`${l} ${w}${l===1?"":"s"}`;
+ app.innerHTML=`<button class="card hero" data-go="sales"><small>This week</small><b>${money(t.week)}</b><span class="spark">${t.days.map(v=>`<i style="height:${Math.round(v/max*46)}px"></i>`).join("")}</span></button>
+ <div class="cards three">${statCard("Today",t.today)}${statCard("This month",t.month)}${statCard("All time",t.all)}</div>
+ <div class="cards three">
+ ${menuCard("sell","sell","Record sale","Add what sold","gold")}
+ ${menuCard("sales","sales","Sales","Weekly report")}
+ ${menuCard("products","products","Products",n(store.products.length,"item"))}
+ ${menuCard("reviews","reviews","Reviews",n(store.reviews.length,"post"))}
+ ${menuCard("settings","settings","Settings","Store details")}
+ <a class="card menu" href="../" target="_blank" rel="noopener">${svg(ICON.site)}<strong>View site</strong><small>As customers see it</small></a></div>`;
+ on("[data-go]","click",el=>goPage(el.dataset.go))}
+
+/* ---------- Record a sale: tap a product, set the quantity ---------- */
+function sellView(){
+ app.innerHTML=finder();
+ productGrid(`<button class="card tile addcard" id="new">${svg(ICON.sell)}<strong>Other item</strong></button>`,"data-sell",showSheet)}
+function hideSheet(){$("#sheet").classList.remove("show")}
+function showSheet(id){
+ const p=store.products.find(p=>p.id===id), today=ymd(new Date());
+ history.pushState({d:2},"");
+ $("#sheetbox").innerHTML=`<form id="sale"><div class="sh-top">${p?`<img src="${esc(mediaUrl(p.img||"images/logo.jpg"))}" alt="">`:svg(ICON.sell)}<b>${p?esc(p.name):"Other item"}</b><button type="button" id="shx" aria-label="Close">&times;</button></div>
+ ${p?"":'<label class="field">Item name<input id="on" maxlength="80" required></label>'}
+ <div class="two"><div class="field">Quantity<div class="step"><button type="button" data-q="-1" aria-label="One less">&minus;</button><input id="sq" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="Quantity" required><button type="button" data-q="1" aria-label="One more">+</button></div></div>
+ <label class="field">Price each ($)<input id="sv" type="number" min="0" step="0.01" inputmode="decimal" value="${p&&p.price!=null?esc(p.price):""}" required></label></div>
+ <div class="two"><label class="field">Date<input id="sd" type="date" value="${today}" required></label>
+ <label class="field">Customer / note<input id="sn" maxlength="120"></label></div>
+ <button class="btn gold wide" id="sb">Add sale</button></form>`;
+ const label=()=>{const t=parseInt($("#sq").value,10)*cents($("#sv").value);$("#sb").textContent=t>=0?"Add sale · "+money(t):"Add sale"};
+ label();$("#sq").oninput=$("#sv").oninput=label;
+ $("#sheetbox").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#sq").value=Math.max(1,(parseInt($("#sq").value,10)||0)+ +b.dataset.q);label()});
+ $("#shx").onclick=back;
+ $("#sale").onsubmit=async e=>{
+  e.preventDefault();
+  const qty=parseInt($("#sq").value,10),price=cents($("#sv").value),date=$("#sd").value,name=p?p.name:$("#on").value.trim();
+  if(!name||!(qty>0)||!(price>=0)||!date)return toast("Check the item, quantity, price and date");
+  const entry={id:uid("s"),pid:p?p.id:"",name,qty,price,total:qty*price,date,note:$("#sn").value.trim(),at:Date.now()};
+  $("#sb").disabled=true;
+  if(await busy("Saving sale…",()=>saveSales("Record sale",l=>[...l,entry]))){weekStart=monday(day(date));back();toast(`Added ${money(entry.total)}`)}
+  else $("#sb").disabled=false};
+ $("#sheet").classList.add("show")}
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")back()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("show"))back()});
+
+/* ---------- Sales report ---------- */
+function salesView(){
+ const t=totals();
+ const from=ymd(weekStart), to=ymd(addDays(weekStart,6));
+ const inWeek=sales.filter(s=>s.date>=from&&s.date<=to).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+ const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(weekStart,i);return {d,total:sum(inWeek.filter(s=>s.date===ymd(d)))}});
+ const max=Math.max(1,...days.map(d=>d.total));
+ const by={};inWeek.forEach(s=>{const k=s.pid||s.name;by[k]=by[k]||{pid:s.pid,name:s.name,qty:0,total:0};by[k].qty+=s.qty;by[k].total+=s.total});
+ const best=Object.values(by).sort((a,b)=>b.total-a.total);
+ const pic=pid=>{const p=store.products.find(p=>p.id===pid);return p&&p.img?`<img src="${esc(mediaUrl(p.img))}" alt="" loading="lazy">`:"$"};
+ app.innerHTML=`<div class="cards three">${statCard("Today",t.today)}${statCard("This week",t.week)}${statCard("This month",t.month)}</div>
+ <div class="card panel"><div class="week"><button class="btn ghost sm" id="prev" aria-label="Previous week">&#8249;</button>
+ <div><b>${short(weekStart)} – ${short(addDays(weekStart,6))}</b><div class="muted">${money(sum(inWeek))} from ${inWeek.reduce((a,s)=>a+s.qty,0)} item(s)</div></div>
+ <button class="btn ghost sm" id="next" aria-label="Next week" ${to>=t.wkEnd?"disabled":""}>&#8250;</button></div>
+ <div class="chart">${days.map(x=>`<div class="col"><span>${x.total?"$"+Math.round(x.total/100):""}</span><i style="height:${Math.round(x.total/max*120)}px"></i><small>${x.d.toLocaleDateString("en-CA",{weekday:"short"}).slice(0,3)}</small></div>`).join("")}</div></div>
+ <h3>Sold this week</h3>${best.length?`<div class="cards three">${best.map(b=>`<div class="card tile"><span class="shot">${pic(b.pid)}</span><strong>${esc(b.name)}</strong><small>${b.qty} sold · <b>${money(b.total)}</b></small></div>`).join("")}</div>`:'<p class="muted">No sales in this week.</p>'}
+ ${inWeek.length?`<h3>Sales list</h3><div class="card panel list">${inWeek.map(s=>`<div class="item"><div class="g"><b>${s.qty} × ${esc(s.name)}</b><div class="muted">${short(day(s.date))} · ${money(s.price)} each${s.note?" · "+esc(s.note):""}</div></div><b>${money(s.total)}</b><button class="btn red sm" data-del="${esc(s.id)}" aria-label="Delete sale">✕</button></div>`).join("")}</div>`:""}
+ <button class="btn gold wide" id="add">+ Record a sale</button>`;
+ $("#prev").onclick=()=>{weekStart=addDays(weekStart,-7);render()};
+ $("#next").onclick=()=>{weekStart=addDays(weekStart,7);render()};
+ $("#add").onclick=()=>{tab="sell";search=catFilter="";render("fwd")};
+ on("[data-del]","click",async el=>{if(!confirm("Delete this sale?"))return;
+  if(await busy("Deleting…",()=>saveSales("Delete sale",l=>l.filter(s=>s.id!==el.dataset.del))))render()})}
+
+/* Uploads */
+let pending=[]; // files chosen but not yet saved
+function dropPending(){pending.forEach(m=>URL.revokeObjectURL(m.url));pending=[]}
+const toBase64=async blob=>b64(new Uint8Array(await blob.arrayBuffer()));
+async function shrink(file,max){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  if(!blob)throw 0;return blob;
+ }catch(e){throw new Error("Could not read that picture. Use a JPG or PNG.")}
+ finally{URL.revokeObjectURL(url)}}
+async function prepare(file,max){
+ if(file.type.startsWith("video/")){
+  const ext={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"}[file.type];
+  if(!ext)throw new Error("Use an MP4 video.");
+  if(file.size>MAX_VIDEO)throw new Error("Video is too large. The limit is 25 MB; trim or compress it.");
+  return {type:"video",blob:file,path:`media/${uid("v")}.${ext}`,url:URL.createObjectURL(file)}}
+ const blob=await shrink(file,max);
+ return {type:"image",blob,path:`media/${uid("i")}.jpg`,url:URL.createObjectURL(blob)}}
+const uploadsOf=async list=>{const out=[];for(const m of list)out.push({path:m.path,blob:m.blob,base64:CONNECT?await toBase64(m.blob):""});return out};
+const thumb=(m,src)=>m.type==="video"?`<video src="${esc(src)}" muted playsinline preload="metadata"></video>`:`<img src="${esc(src)}" alt="" loading="lazy">`;
+
+/* Products */
+function productsView(){
+ if(edit)return productForm();
+ app.innerHTML=finder();
+ productGrid(addCard("Add product"),"data-edit",id=>openForm(id?{...store.products.find(p=>p.id===id),title:"Edit product"}:{isNew:true,title:"Add product",name:"",price:null,note:"",cat:catFilter||"soups",img:""}))}
+function productForm(){
+ const p=edit;
+ let kept=[...new Set([p.img,...(p.imgs||[])].filter(Boolean))]; // saved photos, first one is the main photo
+ app.innerHTML=`<form class="card panel" id="pf"> <label class="field">Photos<input id="pi" type="file" accept="image/*" multiple><small>Choose one or many, up to ${MAX_PHOTOS}. With two or more, they slide automatically when a customer taps the product.</small></label>
+ <div class="previews" id="pr"></div>
+ <label class="field">Name<input id="pn" value="${esc(p.name)}" maxlength="80" required></label>
+ <div class="two"><label class="field">Price ($)<input id="pp" type="number" min="0" step="0.01" inputmode="decimal" value="${p.price==null?"":esc(p.price)}"><small>Leave empty for "Ask price"</small></label>
+ <label class="field">Section<select id="pc">${Object.entries(CATS).map(([k,t])=>`<option value="${k}" ${k===p.cat?"selected":""}>${esc(t)}</option>`).join("")}</select></label></div>
+ <label class="field">Short note<input id="po" value="${esc(p.note)}" maxlength="120" placeholder="e.g. 1 pack"></label>
+ <label class="check"><input type="checkbox" id="ph" ${p.hidden?"checked":""}> Hide from the website (sold out)</label>
+ <button class="btn wide">Save product</button>
+ <div class="two" style="margin-top:10px"><button type="button" class="btn ghost" id="cancel">Cancel</button>${p.isNew?"":'<button type="button" class="btn red" id="del">Delete</button>'}</div></form>`;
+ let main=null; // chosen main photo (path)
+ const all=()=>{const l=[...kept,...pending.map(m=>m.path)];return l.includes(main)?[main,...l.filter(x=>x!==main)]:l};
+ const show=()=>{
+  $("#pr").innerHTML=all().map((path,i)=>{const m=pending.find(x=>x.path===path);
+   return `<figure><img src="${esc(m?m.url:mediaUrl(path))}" alt="Photo ${i+1}">${i?`<button type="button" class="btn ghost sm" data-main="${esc(path)}">Make main</button>`:'<figcaption>Main photo</figcaption>'}<button type="button" class="btn red sm" data-rm="${esc(path)}">Remove</button></figure>`}).join("")||'<p class="muted">No photo yet.</p>';
+  on("[data-main]","click",el=>{main=el.dataset.main;show()});
+  on("[data-rm]","click",el=>{const path=el.dataset.rm;kept=kept.filter(x=>x!==path);
+   const i=pending.findIndex(m=>m.path===path);if(i>=0)URL.revokeObjectURL(pending.splice(i,1)[0].url);
+   if(main===path)main=null;show()})};
+ show();
+ $("#pi").onchange=async()=>{const files=[...$("#pi").files];$("#pi").value="";
+  await busy("Preparing photos…",async()=>{
+   for(const f of files){
+    if(all().length>=MAX_PHOTOS)throw new Error(`A product can have up to ${MAX_PHOTOS} photos.`);
+    if(!f.type.startsWith("image/"))throw new Error("Choose pictures only.");
+    pending.push(await prepare(f,900))}});show()};
+ const done=back;
+ $("#cancel").onclick=done;
+ $("#pf").onsubmit=async e=>{
+  e.preventDefault();
+  const raw=$("#pp").value, name=$("#pn").value.trim();
+  if(!name)return toast("Enter the product name");
+  const list=all();
+  const item={id:p.isNew?uid("p"):p.id,name,price:raw===""?null:cents(raw)/100,note:$("#po").value.trim(),cat:$("#pc").value,img:list[0]||"",imgs:list,hidden:$("#ph").checked};
+  if(await busy("Saving product…",async()=>saveStore((p.isNew?"Add product: ":"Update product: ")+name,s=>{
+   const i=s.products.findIndex(x=>x.id===item.id);
+   if(i<0){if(!p.isNew)throw new Error("This product was deleted on another device.");s.products.push(item);return}
+   const old=photosOf(s.products[i]);s.products[i]=item;return old},await uploadsOf(pending)))){done();toast(SITE_NOTE)}};
+ if($("#del"))$("#del").onclick=async()=>{if(!confirm(`Delete ${p.name}? Past sales stay in your records.`))return;
+  if(await busy("Deleting…",()=>saveStore("Delete product: "+p.name,s=>{const old=s.products.find(x=>x.id===p.id);s.products=s.products.filter(x=>x.id!==p.id);return old?photosOf(old):[]}))){done();toast(SITE_NOTE)}}}
+
+/* Reviews */
+function reviewsView(){
+ if(edit)return reviewForm();
+ app.innerHTML=`<div class="cards three">${addCard("Add testimonial")}${store.reviews.map(r=>{const m=r.media||[],pic=m.find(x=>x.type==="image"),vid=m.find(x=>x.type==="video");
+  return `<button class="card tile" data-edit="${esc(r.id)}"><span class="shot">${pic?`<img src="${esc(mediaUrl(pic.src))}" alt="" loading="lazy">`:vid?`<video src="${esc(mediaUrl(vid.src))}" muted playsinline preload="metadata"></video>`:esc((r.name||"?").trim().charAt(0).toUpperCase())}</span><strong>${esc(r.name)}</strong><small>${esc(r.date)}</small></button>`}).join("")}</div>
+ ${store.reviews.length?"":'<p class="muted">No testimonials yet.</p>'}`;
+ $("#new").onclick=()=>openForm({isNew:true,title:"Add testimonial",name:"",text:"",date:ymd(new Date()),media:[]});
+ on("[data-edit]","click",el=>{const r=store.reviews.find(r=>r.id===el.dataset.edit);openForm({...r,title:"Edit testimonial",media:[...(r.media||[])]})})}
+function reviewForm(){
+ const r=edit;
+ app.innerHTML=`<form class="card panel" id="rf"> <p class="muted" style="margin-bottom:10px">Only post what a real customer sent, with their permission. Cover phone numbers and private details in screenshots.</p>
+ <label class="field">Customer name<input id="rn" value="${esc(r.name)}" maxlength="60" required></label>
+ <label class="field">Their words<textarea id="rt" rows="4" maxlength="1500">${esc(r.text)}</textarea></label>
+ <label class="field">Date<input id="rd" type="date" value="${esc(r.date)}" required></label>
+ <label class="field">Add screenshots or a video<input id="rm" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple><small>MP4 video plays on the most phones. Up to 25 MB per video.</small></label>
+ <div class="previews" id="pr"></div>
+ <button class="btn wide">Save testimonial</button>
+ <div class="two" style="margin-top:10px"><button type="button" class="btn ghost" id="cancel">Cancel</button>${r.isNew?"":'<button type="button" class="btn red" id="del">Delete</button>'}</div></form>`;
+ const show=()=>{
+  $("#pr").innerHTML=r.media.map((m,i)=>`<figure>${thumb(m,mediaUrl(m.src))}<button type="button" class="btn red sm" data-old="${i}">Remove</button></figure>`).join("")+
+   pending.map((m,i)=>`<figure>${thumb(m,m.url)}<button type="button" class="btn red sm" data-new="${i}">Remove</button></figure>`).join("");
+  on("[data-old]","click",el=>{r.media.splice(+el.dataset.old,1);show()});
+  on("[data-new]","click",el=>{URL.revokeObjectURL(pending.splice(+el.dataset.new,1)[0].url);show()})};
+ show();
+ $("#rm").onchange=async()=>{const files=[...$("#rm").files];$("#rm").value="";
+  await busy("Preparing files…",async()=>{for(const f of files)pending.push(await prepare(f,1400))});show()};
+ const done=back;
+ $("#cancel").onclick=done;
+ $("#rf").onsubmit=async e=>{
+  e.preventDefault();
+  const item={id:r.isNew?uid("r"):r.id,name:$("#rn").value.trim(),text:$("#rt").value.trim(),date:$("#rd").value,
+   media:[...r.media,...pending.map(m=>({type:m.type,src:m.path}))]};
+  if(!item.name)return toast("Enter the customer name");
+  if(!item.text&&!item.media.length)return toast("Add their words, a screenshot or a video");
+  if(await busy(pending.length?"Uploading… keep this page open":"Saving…",async()=>saveStore("Save testimonial: "+item.name,s=>{
+   const i=s.reviews.findIndex(x=>x.id===item.id);
+   if(i<0){if(!r.isNew)throw new Error("This testimonial was deleted on another device.");s.reviews.unshift(item);return}
+   const old=(s.reviews[i].media||[]).map(m=>m.src);s.reviews[i]=item;return old},await uploadsOf(pending)))){done();toast(SITE_NOTE)}};
+ if($("#del"))$("#del").onclick=async()=>{if(!confirm("Delete this testimonial?"))return;
+  if(await busy("Deleting…",()=>saveStore("Delete testimonial",s=>{const old=s.reviews.find(x=>x.id===r.id);s.reviews=s.reviews.filter(x=>x.id!==r.id);return old?(old.media||[]).map(m=>m.src):[]}))){done();toast(SITE_NOTE)}}}
+
+/* Settings: one card per group */
+const GROUPS={
+ contacts:["Contacts","WhatsApp, phone",[["whatsapp","WhatsApp number for orders","input","Digits with country code, e.g. 1 followed by the 10-digit number"],["phone","Phone","input"],["email","Email","input"]]],
+ place:["Location","Address, hours",[["address","Address","textarea"],["hours","Opening hours","textarea"],["googleKey","Google Maps key","input","Shows the full Google map with every building and business name, and fills in the address from a pin. Create it in Google Cloud and limit it to your website. Leave empty to use the basic map."],["geoKey","Address lookup key (Geoapify)","input","Fills in the street address from a customer's map pin. Free key from geoapify.com. Leave empty to switch off."]]],
+ about:["About","About page",[["about","About page","textarea","",9]]],
+ terms:["Terms","Terms page",[["terms","Terms page","textarea","Leave an empty line between paragraphs",14]]],
+ privacy:["Privacy","Privacy page",[["privacy","Privacy page","textarea","Leave an empty line between paragraphs",12]]],
+ pay:["Payments","e-Transfer, card",[["payEmail","e-Transfer email","input","Shown to customers after they send an order, and written into delivery order messages. Turn on Autodeposit for it at your bank."],["payName","Account name customers will see","input"],["cardPay","Offer card payment (Square)","check","Customers can ask for a Square payment link. Create it in Square for the order total and send it on WhatsApp."]]],
+ login:["Login","Name, password",[]]};
+function settingsView(){
+ if(!edit){
+  app.innerHTML=`<div class="cards three">${Object.entries(GROUPS).map(([k,g])=>menuCard(k,k,g[0],g[1])).join("")}</div>`;
+  on("[data-go]","click",el=>openForm({group:el.dataset.go,title:GROUPS[el.dataset.go][0]}));return}
+ if(edit.group==="login")return loginForm();
+ const S=store.settings, F=GROUPS[edit.group][2];
+ app.innerHTML=`<form class="card panel" id="sf">${F.map(([k,l,t,h,n])=>t==="check"?`<label class="check"><input type="checkbox" id="f_${k}" ${S[k]?"checked":""}> ${l}</label><p class="muted" style="margin:-6px 0 12px">${h}</p>`:`<label class="field">${l}${t==="input"?`<input id="f_${k}" value="${esc(S[k])}">`:`<textarea id="f_${k}" rows="${n||3}">${esc(S[k])}</textarea>`}${h?`<small>${h}</small>`:""}</label>`).join("")}<button class="btn wide">Save</button></form>`;
+ $("#sf").onsubmit=async e=>{
+  e.preventDefault();
+  const v={};F.forEach(([k,,t])=>v[k]=t==="check"?$("#f_"+k).checked:$("#f_"+k).value.trim());if("whatsapp" in v)v.whatsapp=v.whatsapp.replace(/\D/g,"");
+  if(await busy("Saving…",()=>saveStore("Update store details",s=>{Object.assign(s.settings,v)}))){back();toast(SITE_NOTE)}}}
+function loginForm(){
+ app.innerHTML=`<form class="card panel" id="lf"><p class="muted" style="margin-bottom:10px">For signing in to this app on this phone.</p>
+ <label class="field">Username<input id="nu" value="${esc(me.user)}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+ <label class="field">New password<input id="np" type="password" autocomplete="new-password" required></label>
+ <label class="field">Repeat new password<input id="np2" type="password" autocomplete="new-password" required></label>
+ <button class="btn wide">Change login</button></form>`;
+ $("#lf").onsubmit=async e=>{
+  e.preventDefault();
+  const user=$("#nu").value.trim().toLowerCase(), pass=$("#np").value;
+  if(!user)return toast("Enter a username");
+  if(pass.length<5)return toast("Use at least 5 characters");
+  if(pass!==$("#np2").value)return toast("The passwords do not match");
+  if(await busy("Saving…",async()=>{me={user,pass};await keepOnPhone();remember()})){back();toast("Login changed on this phone")}}}
+
+/* ---------- Start ---------- */
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+(async()=>{
+ let s=null;try{s=JSON.parse(sessionStorage.getItem(SESSION))}catch(e){}
+ if(!crypto.subtle){app.innerHTML='<p class="err">Open this app with https.</p>';return}
+ if(s&&s.me){let err="";await busy("Loading…",async()=>{try{me=s.me;token=s.token;recordsKey=s.recordsKey;await open_()}catch(e){err=e.message}});if(err)loginView(err)}
+ else loginView()})();
+</script>
+</body>
+</html>

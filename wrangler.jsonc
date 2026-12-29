@@ -1,0 +1,13 @@
+{
+  "name": "joys-kitchen",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-13",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/media/*"]
+  },
+  "r2_buckets": [
+    { "binding": "PHOTOS", "bucket_name": "joys-kitchen-media" }
+  ]
+}
