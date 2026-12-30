@@ -1,5 +1,5 @@
 // Network first, so menu changes show at once; the saved copy is used when offline.
-const C="joys-v2";
+const C="joys-v3";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{const r=e.request;
