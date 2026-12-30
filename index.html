@@ -199,6 +199,31 @@ header{view-transition-name:hdr}
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <meta name="theme-color" content="#3d0f1b">
+<style>
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#app{flex:1 0 auto;width:100%}
+.grid>:only-child{grid-column:1/-1}
+.grid>:only-child img{aspect-ratio:16/10;object-fit:contain;width:100%;height:auto}
+body.home #app .dash{height:auto!important;min-height:0;grid-template-rows:none!important;grid-auto-rows:152px!important}
+body.home #app .dash .hero{grid-column:1/-1}
+body.home #app .dash>:first-child{height:auto}
+#app .dash .cartc{height:96px;align-self:start;min-height:0}
+.grid>:only-child :has(>img){aspect-ratio:auto;height:auto}
+.more{margin:28px 0 8px;display:grid;gap:14px}
+.more .band{position:relative;border-radius:20px;overflow:hidden;min-height:190px;display:flex;align-items:flex-end;padding:20px;color:#fff;background:#3d0f1b center/cover}
+.more .band:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(61,15,27,.1),rgba(61,15,27,.92))}
+.more .band div{position:relative}.more h2{margin:0 0 4px;font-size:1.35rem;color:inherit}.more p{margin:0;line-height:1.5}
+.more ol{list-style:none;margin:0;padding:18px;background:#fff;border-radius:20px;display:grid;gap:14px;counter-reset:s}
+.more li{counter-increment:s;display:flex;gap:12px;line-height:1.4;color:#24151a}
+.more li:before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:#f2a900;display:grid;place-items:center;font-weight:800}
+.more .cta{background:#3d0f1b;color:#fff;border-radius:20px;padding:22px;text-align:center}
+.more button{margin-top:14px;border:0;border-radius:14px;background:#f2a900;color:#24151a;font:inherit;font-weight:800;padding:14px 22px;width:100%}
+@media (prefers-reduced-motion:no-preference){
+ #app:not(.still)>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+ #app:not(.still)>:nth-child(2){animation-delay:.05s}#app:not(.still)>:nth-child(3){animation-delay:.1s}#app:not(.still)>:nth-child(n+4){animation-delay:.15s}
+ button:active{transform:scale(.97)}
+ @keyframes rise{from{opacity:0;transform:translateY(14px)}}}
+</style>
 </head>
 <body>
 <header>
@@ -625,7 +650,7 @@ const nice=d=>{const t=new Date(d+"T12:00");return isNaN(t)?"":t.toLocaleDateStr
 function reviews(){
  const head=`${back}<h2>Customer reviews</h2>`;
  if(status!=="ready")return head+waiting();
- if(!R.length)return head+'<div class="empty">No reviews yet.</div>';
+ if(!R.length)return head+'<div class="empty">Be the first to share your experience. Message us on WhatsApp.</div>';
  return head+`<div class="list">${R.map(r=>{const m=r.media||[],pics=m.filter(x=>x.type==="image"),vids=m.filter(x=>x.type==="video");
   return `<article class="rev"><b>${esc(r.name)}</b><time>${esc(nice(r.date))}</time>${r.text?`<p>${esc(r.text)}</p>`:""}
   ${pics.length?`<div class="shots">${pics.map(x=>`<button onclick="zoom(this)" aria-label="Enlarge picture"><img src="${esc(x.src)}" alt="Picture from ${esc(r.name)}" loading="lazy"></button>`).join("")}</div>`:""}
@@ -856,10 +881,20 @@ function sendCooked(){
 
 // Fill exactly the visible screen on any phone (browser bars change the real height)
 function fit(){document.documentElement.style.setProperty("--vh",innerHeight+"px")}
+// Closing section: gives every page a finished end and a next step.
+const BANDS={soups:["egusi","Made to share","Rich Nigerian soups, from egusi to pepper soup."],rice:["stew","Rice, the Nigerian way","Jollof, fried rice, rice and stew, and paper rice."],snacks:["vegetable","Something for the table","Add puff puff to your order."]};
+function closing(){
+ const [img,t,d]=BANDS[page]||["vegetable","Authentic Nigerian cuisine","Soups, rice and puff puff from Joy's Kitchen."];
+ const to=page==="soups"?["rice","See our rice dishes"]:page==="rice"?["snacks","See our snack"]:page==="contact"?["soups","Browse the menu"]:page==="cart"?["rice","Browse the menu"]:["contact","Talk to us"];
+ return `<section class="more"><div class="band" style="background-image:url(images/${img}.jpg)"><div><h2>${t}</h2><p>${d}</p></div></div>
+ <ol><li>Choose your dishes and add them to your order.</li><li>Send the order to us on WhatsApp.</li><li>We confirm availability, price and time before you pay.</li></ol>
+ <div class="cta"><h2>Planning a gathering?</h2><p>Tell us the dish, the number of people and the date.</p><button onclick="go('cooked')">Request a special order</button><button onclick="go('${to[0]}')">${to[1]}</button></div></section>`}
 function render(keep){
  const y=scrollY;
  document.body.classList.toggle("home",page==="home");app.classList.toggle("still",!!keep);
  app.innerHTML = page==="home"?home():page==="cart"?cartPage():page==="pay"?payPage():page==="contact"?contact():page==="reviews"?reviews():FOOT.includes(page)?textPage(page):shop(page);
+ if(page!=="pay")app.insertAdjacentHTML("beforeend",closing());
+ if(page==="cooked")app.querySelector(".more .cta button").remove();
  $("#foot").innerHTML=`<nav class="sf-links" aria-label="Footer">${FOOT.map(k=>`<a href="#${k}" ${k===page?'aria-current="page"':""} onclick="event.preventDefault();go('${k}')">${PAGES[k].t}</a>`).join("")}</nav><div class="sf-copy">&copy; ${new Date().getFullYear()} ${esc(STORE)}</div>`;
  sheet();upd();document.title=(PAGES[page]?PAGES[page].t+" | ":"")+STORE;if(keep)scrollTo(0,y)}
 const warm=[]; // keeps the decoded pictures in memory so every page paints at once
